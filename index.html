@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Discussion Activity</title>
+
+<style>
+
+body{
+font-family:Arial, Helvetica, sans-serif;
+background:#0E1D2E;
+color:#F4F4F4;
+padding:40px;
+font-size:22px;
+}
+
+h2{
+margin-bottom:30px;
+}
+
+/* QUESTION BUTTONS */
+
+.bank{
+margin-bottom:40px;
+}
+
+.question{
+display:inline-block;
+background:#ff6400;
+padding:12px 20px;
+border-radius:8px;
+margin:8px;
+cursor:grab;
+}
+
+/* DROP COLUMNS */
+
+.columns{
+display:flex;
+gap:40px;
+margin-bottom:40px;
+}
+
+.column{
+flex:1;
+background:#1c2f44;
+padding:20px;
+border-radius:10px;
+min-height:200px;
+}
+
+.column h3{
+margin-bottom:15px;
+}
+
+.dropzone{
+min-height:150px;
+border:2px dashed #aaa;
+padding:10px;
+border-radius:8px;
+}
+
+/* GO BUTTON */
+
+button{
+padding:14px 28px;
+font-size:20px;
+border:none;
+border-radius:8px;
+background:#ff6400;
+color:white;
+cursor:pointer;
+}
+
+/* DISCUSSION SCREEN */
+
+.hidden{
+display:none;
+}
+
+#discussion{
+text-align:center;
+margin-top:80px;
+}
+
+#role{
+font-size:26px;
+margin-bottom:30px;
+color:#ff6400;
+}
+
+#questionText{
+font-size:32px;
+margin-bottom:40px;
+}
+
+</style>
+
+</head>
+<body>
+
+<h2>Drag each question to decide who asks it</h2>
+
+<div class="bank" id="bank"></div>
+
+<div class="columns">
+
+<div class="column">
+<h3>Teacher asks Student</h3>
+<div class="dropzone" id="teacher"></div>
+</div>
+
+<div class="column">
+<h3>Student asks Teacher</h3>
+<div class="dropzone" id="student"></div>
+</div>
+
+</div>
+
+<button onclick="start()">GO</button>
+
+<div id="discussion" class="hidden">
+
+<div id="role"></div>
+<div id="questionText"></div>
+
+<button onclick="next()">Next</button>
+
+</div>
+
+<script>
+
+/* QUESTIONS */
+
+const questions = [
+
+"What things usually annoy you?",
+"Do small things annoy people more today than in the past?",
+"What challenges do students face today?",
+"What is the biggest challenge in learning English?",
+"What helps people grow as individuals?",
+"Can travel help people grow?",
+"Where did you grow up?",
+"Is growing up today different from the past?",
+"Do you believe in fate?",
+"Can people change their fate?"
+
+]
+
+/* CREATE QUESTION BUTTONS */
+
+const bank = document.getElementById("bank")
+
+questions.forEach((q,i)=>{
+
+const div = document.createElement("div")
+
+div.className="question"
+div.draggable=true
+div.id="q"+i
+div.innerText=q
+
+bank.appendChild(div)
+
+})
+
+/* DRAG */
+
+const items=document.querySelectorAll(".question")
+
+items.forEach(item=>{
+item.addEventListener("dragstart",e=>{
+e.dataTransfer.setData("text",item.id)
+})
+})
+
+const zones=document.querySelectorAll(".dropzone")
+
+zones.forEach(zone=>{
+
+zone.addEventListener("dragover",e=>{
+e.preventDefault()
+})
+
+zone.addEventListener("drop",e=>{
+
+e.preventDefault()
+
+const id=e.dataTransfer.getData("text")
+const el=document.getElementById(id)
+
+zone.appendChild(el)
+
+})
+
+})
+
+/* DISCUSSION FLOW */
+
+let sequence=[]
+let index=0
+
+function start(){
+
+sequence=[]
+
+document.querySelectorAll("#teacher .question").forEach(q=>{
+sequence.push({
+role:"Teacher asks Student",
+text:q.innerText
+})
+})
+
+document.querySelectorAll("#student .question").forEach(q=>{
+sequence.push({
+role:"Student asks Teacher",
+text:q.innerText
+})
+})
+
+if(sequence.length===0){
+alert("Drag the questions first.")
+return
+}
+
+document.body.scrollTop=0
+
+document.getElementById("discussion").classList.remove("hidden")
+
+show()
+
+}
+
+function show(){
+
+const item=sequence[index]
+
+document.getElementById("role").innerText=item.role
+document.getElementById("questionText").innerText=item.text
+
+}
+
+function next(){
+
+index++
+
+if(index>=sequence.length){
+
+alert("Discussion finished!")
+location.reload()
+
+}
+
+else{
+
+show()
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
